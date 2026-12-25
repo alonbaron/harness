@@ -8,6 +8,14 @@ None recorded yet.
 
 ## Log
 
+### 2026-12-26 — Content audit: status, citations and the bundle route
+
+On `fix/content-audit-docs`. There is no TODO row for this work, and no code behaviour changed.
+Confirmed: Alon confirmed Part C, so its `(proposed)` marks are off in the SoT and the roadmap, and the section headings lost the word (the links in `TODO_WORKFLOW.md` follow).
+Fixed: the build status of Parts A and B, SoT N7, EI2 (four folders are copied in) and D1. SoT line-number citations are now symbol names, read at harness `a9e8f5f`, `2052869` and `cefac23` and claude-skills `88f7761`. `CHANGELOG.md` runs to 2026-12-25.
+Added: README steps for running the bundled eval tasks from `fixtures/build-loop-fixture.bundle`. Checked with real git against a local repo and a stand-in for `sbx`: the bases and goldens resolve and the copied tasks are accepted. The checkers' exit codes were canned, so a real `validate` from a copy is still to be done.
+Left for Alon: the mark in SoT 7.5 (a gate after a fix stage with no result) is Part B's and still waits for an answer. The roadmap still cites line numbers, which hold at the commits it names.
+
 ### 2026-12-25 — Prepared for going public
 
 On `feature/public-release-prep`. No TODO row, and no code behaviour changed.

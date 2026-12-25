@@ -231,7 +231,7 @@ Copy them rather than pointing `--runs` at that folder: the watchdog's lock and 
 
 The eval asks whether a run built its row right, without taking a stage's word for it. A checker that no run is given decides, in a new sandbox where no stage ran.
 
-> **The bundled tasks need a private repo.** All three tasks in `evals/tasks/` target `alonbaron/harness-fixture`, which is private, so you cannot clone it and cannot run `validate` or `score` on them. To evaluate your own work, write [your own tasks](#your-own-tasks) against a repo you control.
+> **The bundled tasks point at a private repo.** All three tasks in `evals/tasks/` target `alonbaron/harness-fixture`, which you cannot clone. The commits they need are in this repo as a git bundle, so you can [run them from your own copy](#the-bundled-tasks-from-your-own-copy), or write [your own tasks](#your-own-tasks).
 
 ```
 node src/eval.ts validate [--task <id>]
@@ -252,6 +252,32 @@ node src/eval.ts score <run id> --task <id> [--wave <name>]
 Neither command starts a model or pushes anything. The result's code, its tests and the checker all run through `sbx exec` in the score sandbox, never on your machine.
 
 "Held out" means that harness never copies a checker into a run's sandbox or into the repo being built. The bundled checkers are readable in this repo, so keep your own somewhere a run cannot fetch them.
+
+### The bundled tasks, from your own copy
+
+Create an empty GitHub repo that your `sbx` GitHub secret can read and push to. Then, from this folder, with your repo's url in place of `https://github.com/<you>/<repo>.git`:
+
+```
+git clone --bare fixtures/build-loop-fixture.bundle ../fixture.git
+git -C ../fixture.git push https://github.com/<you>/<repo>.git \
+  0b89a32a42e03a1a601349000e1931d8c9c651c3:refs/heads/main \
+  0b89a32a42e03a1a601349000e1931d8c9c651c3:refs/heads/base/1.2 \
+  283c36cbfd35e0d93f4da6c563429ca809adb031:refs/heads/base/1.3 --tags
+cp -r evals/tasks ../my-tasks
+```
+
+The push makes the two base branches, which the bundle does not have, and sends the golden solutions as tags. `main` is there to be the repo's default branch: a run with `--result-tag` stops when the remote names none.
+
+In each `../my-tasks/<id>/task.json`, change `repo` to your url and nothing else. Then pass the folder:
+
+```
+node src/eval.ts validate --tasks ../my-tasks
+node src/eval.ts score <run id> --task T1 --tasks ../my-tasks
+```
+
+The copied `validated.json` files still count, because `score` compares only the checker and the base commit. When you run `validate`, K6 reads `no` on the goldens: their commits carry the fixture owner's name, not yours. That does not refuse a task.
+
+These steps were checked on 2026-12-26 against a local git repo, with a stand-in for `sbx`. `validate` has not been run from such a copy in a real sandbox.
 
 ### Your own tasks
 
@@ -276,7 +302,7 @@ This runs `node --test "test/*.test.ts"`. The tests need an alon-skills checkout
 
 `test/exit-check.mjs` is not part of `npm test`. It checks a finished run of the slug fixture; `test/exit-facts.mjs` holds the parts of it that read the ledger and the log. Four of its checks run code from the pushed branch (its `src/slug.js`, `npm test`, `npm run lint`), and an unattended run wrote that code. The script leaves those four out, prints `SKIP` for each and exits 1 unless you pass `--run-on-host`, which runs them on your machine outside any sandbox. Read the diff before you pass it.
 
-`fixtures/build-loop-fixture.bundle` is that slug fixture as a git bundle: branch `feature/slug` at 0b89a32, and an earlier Claude Code run's results as the tags `claude-code-run-1.2` and `claude-code-run-1.3`.
+`fixtures/build-loop-fixture.bundle` is that slug fixture as a git bundle: branch `feature/slug` at 0b89a32, and an earlier Claude Code run's results as the tags `claude-code-run-1.2` and `claude-code-run-1.3`. The [bundled eval tasks](#the-bundled-tasks-from-your-own-copy) can run from it.
 
 ## Status and design docs
 
