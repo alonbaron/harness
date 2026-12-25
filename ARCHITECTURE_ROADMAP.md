@@ -10,7 +10,7 @@ Version: 0.1 · Status: **approved by Alon, 2026-12-09, with the defaults of SoT
 
 Contract: [SOURCE_OF_TRUTH.md](SOURCE_OF_TRUTH.md) · Tasks: [TODO_WORKFLOW.md](TODO_WORKFLOW.md) · Rules: [CLAUDE.md](CLAUDE.md) · Phase plan: [docs/phase-1-audit.md](docs/phase-1-audit.md) section 6
 
-Alon approved this document as written on 2026-12-09. Every new file, flag and attribute it names is approved design: nothing here exists yet. Every reference to an existing file was read on 2026-12-09 at harness `a9e8f5f` and claude-skills `88f7761`.
+Alon approved this document as written on 2026-12-09. Every new file, flag and attribute it names was approved design then. It was built in Phase 5 and removed on 2026-12-15. Every reference to an existing file was read on 2026-12-09 at harness `a9e8f5f` and claude-skills `88f7761`.
 
 ## 0. Executive context
 
@@ -26,7 +26,7 @@ A stage reports once, when its process exits, and that limits what a live card c
 
 | Layer | Tech | Role |
 |---|---|---|
-| Runtime | Node 24 or newer, running `.ts` files as they are (`package.json` `engines`; [README.md](README.md) "Run it") | The generator and the watcher. No build step. |
+| Runtime | Node 24 or newer, running `.ts` files as they are (`package.json` `engines`; [README.md](README.md) "Run") | The generator and the watcher. No build step. |
 | Dependencies | none | `package.json` has no `dependencies` today and gets none. |
 | Ledger reading | claude-skills `scripts/ledger.mjs`: `ledgerFiles` (`:462`), `readLedger` (`:427`), `summarize` (`:487`) | Loaded from the `--plugin` checkout, as `src/run.ts:130` loads `openLedger`. |
 | Cards | claude-skills `mods/workflow-watch/hooks/cards.ts`: `linesPanel` (`:130`), `usagePanel` (`:183`) | SVG strings with their own dark and light styles (`:22-25`). |
@@ -393,7 +393,7 @@ Version: 0.1 · Status: **approved by Alon, 2026-12-10, with the recommended ans
 
 Contract: [SOURCE_OF_TRUTH.md Part B](SOURCE_OF_TRUTH.md#part-b-phase-6-the-build-loop-eval) · Tasks: [TODO_WORKFLOW.md](TODO_WORKFLOW.md#phase-6-the-build-loop-eval) · Rules: [CLAUDE.md](CLAUDE.md) · Phase plan: [docs/phase-1-audit.md](docs/phase-1-audit.md) section 6, whose table ends at row 5; Phase 6 is the note of 2026-12-10 under it
 
-Alon approved Part B on 2026-12-10. Nothing in it exists yet: every new file, flag and command it names is approved design. Every reference to an existing file was read on 2026-12-10 at harness `2052869` and claude-skills `88f7761`. A figure marked `(estimate)` was not measured.
+Alon approved Part B on 2026-12-10. Tasks 6.1 to 6.4 of section 14 are built. Tasks 6.5 (`eval run`, the arms and the plans) and 6.6 (`eval report`) are not, and what they name is approved design. Every reference to an existing file was read on 2026-12-10 at harness `2052869` and claude-skills `88f7761`. A figure marked `(estimate)` was not measured.
 
 ## 8. Executive context
 
@@ -557,7 +557,7 @@ Each was fetched on 2026-12-10 and the parts named were read. None was read cove
 
 ## 10. Data
 
-Definitions: [SOURCE_OF_TRUTH.md section 7](SOURCE_OF_TRUTH.md#7-domain-model). This section is where each thing is kept. None of it exists yet.
+Definitions: [SOURCE_OF_TRUTH.md section 7](SOURCE_OF_TRUTH.md#7-domain-model). This section is where each thing is kept. The task folders and the gate rows exist. The arm and plan files come with task 6.5. There is no results file or `eval-` tag yet, because no eval run has been made.
 
 | Path | Holds | In git |
 |---|---|---|

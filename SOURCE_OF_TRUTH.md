@@ -34,11 +34,11 @@ Audit row 5 calls this an "agent roster UI (Grok-style)". These docs read that a
 |---|---|---|
 | N1 | Any change in claude-skills: the ledger row format, `scripts/ledger.mjs`, the workflow-watch mod | The roster reads what Phase 3 and 4 already write. The cards load unchanged (D6). |
 | N2 | A live OTel stream | Decided 2026-12-09 (D3). OTel stays the batch export, `scripts/ledger.mjs export`. |
-| N3 | A server, a port, a dependency, a build step | The harness has none today ([README.md](README.md), "Run it"). |
+| N3 | A server, a port, a dependency, a build step | The harness has none today ([README.md](README.md), "Run"). |
 | N4 | Controlling a run from the page: stop, start, retry | The page only reads. |
 | N5 | A view inside a running stage: its tool calls, its tokens so far | The ledger holds nothing about a stage until its process exits. `claude -p --output-format json` reports once (the `args` of `oneStage` in `src/run.ts`; claude-skills `scripts/ledger.mjs`, the note on `usd` in its header). |
 | N6 | A fixed cast of seats known before the run | The harness runs the loop script unchanged and does not know its stages. A seat appears when its first row does. |
-| N7 | Showing harness runs in the workflow-watch pane | Still true as [README.md](README.md) "Limits" says. |
+| N7 | Showing harness runs in the workflow-watch pane | Obsolete: the pane was removed from claude-skills on 2026-12-15, and `scripts/tracker.mjs --ledger` draws a run instead. |
 | N8 | Ledgers written by `scripts/autobuild.mjs` (Workflow sessions) | They are v1 ledgers and should fold the same way. Phase 5 tests only harness-written ledgers. |
 
 ## 2. Domain model
@@ -112,7 +112,7 @@ Labels as the loop writes them (claude-skills `workflows/build-loop.js`, the `la
 
 ## 3. Invariants
 
-Each has two enforcement points. Approved 2026-12-09; none is built yet.
+Each has two enforcement points. Approved 2026-12-09, built in Phase 5, and removed with the roster on 2026-12-15.
 
 | # | Invariant | Enforced at |
 |---|---|---|
@@ -128,7 +128,7 @@ Each has two enforcement points. Approved 2026-12-09; none is built yet.
 
 | # | Decision | Why | Alternative rejected | Status |
 |---|---|---|---|---|
-| D1 | Phase 5 lives in `harness`. | The ledgers are in `harness/runs`, and [README.md](README.md) already placed Phase 5 here. | claude-skills: the cards are there, but the roster would be public code about a private runtime. | Alon, 2026-12-09 |
+| D1 | Phase 5 lives in `harness`. | The ledgers are in `harness/runs`, and [README.md](README.md) already placed Phase 5 here. | claude-skills: the cards are there, but the roster would be public code about a private runtime. (Harness was private when this was decided. It has been public since v0.1.0.) | Alon, 2026-12-09 |
 | D2 | The host is a local browser page. | A harness run starts from a terminal, outside any Claude Code session. A page needs no session open. | A desktop pane (only exists inside a session). A terminal view (cannot draw the cards). | Alon, 2026-12-09 |
 | D3 | The live source is the ledger tail. OTel stays the batch export. | No live OTel stream exists: `toOtlp` in `ledger.mjs` skips a stage that is still open and `src/` has no OTel code. The ledger already gets a row when a stage starts and when it ends. | Emitting spans from the harness and receiving them in the page: new runtime code and a receiver for facts the ledger already has. | Alon, 2026-12-09. **Departs from the wording of audit row 5**; task 5.0 adds a dated note there. |
 | D4 | Static files, no server: `<out>/index.html` and `<out>/<run id>.html`, default `--out runs/roster`. | Nothing listens on a port. `scripts/tracker.mjs --watch` already works this way (the loop at the end of `tracker.mjs`). | A `node:http` server on 127.0.0.1: always fresh, but a listener to secure and keep alive. | Alon, 2026-12-09 |
@@ -165,7 +165,7 @@ Version: 0.1 · Status: **approved by Alon, 2026-12-10, with the recommended ans
 
 Architecture, evidence, budget and steps: [ARCHITECTURE_ROADMAP.md Part B](ARCHITECTURE_ROADMAP.md#part-b-phase-6-the-build-loop-eval) · Tasks: [TODO_WORKFLOW.md](TODO_WORKFLOW.md#phase-6-the-build-loop-eval) · Rules: [CLAUDE.md](CLAUDE.md)
 
-Nothing in Part B is built. Every file, flag, label and field it names that does not exist today is approved design: Alon approved Part B on 2026-12-10, and the marks that called each new name proposed came off with that. Section 10 lists each choice that was Alon's, with the answer he gave.
+Part B is built in part. Tasks 6.1 to 6.4 are: `--result-tag`, `--verify` and `--verify-gate` in `src/run.ts`, the three tasks in `evals/tasks/`, the scorer `src/score.ts`, and `eval validate` and `eval score` in `src/eval.ts`. Tasks 6.5 and 6.6 are not: `eval run`, `eval report`, the arm files and the plan files. No eval run has been made. What it names that does not exist yet is approved design: Alon approved Part B on 2026-12-10, and the marks that called each new name proposed came off with that. Section 10 lists each choice that was Alon's, with the answer he gave.
 
 ## 6. Scope and non-goals
 
@@ -333,7 +333,7 @@ A run is scored only when its clone was at the task's `baseCommit` (7.2). The le
 
 ## 8. Invariants
 
-Each has two enforcement points. Nothing here is built; all of it is approved design.
+Each has two enforcement points. All of it is approved design. The points that rest on `src/run.ts`, `src/score.ts`, `eval validate` and `eval score` are built (tasks 6.1 to 6.4). The points that rest on the driver (`eval run`) or the report (`eval report`) are not: they come with tasks 6.5 and 6.6.
 
 | # | Invariant | Enforced at |
 |---|---|---|
