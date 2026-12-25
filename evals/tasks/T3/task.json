@@ -1,0 +1,20 @@
+{
+  "id": "T3",
+  "repo": "https://github.com/alonbaron/harness-fixture.git",
+  "row": "1.2",
+  "kind": "bugfix",
+  "baseBranch": "base/1.2",
+  "baseCommit": "0b89a32a42e03a1a601349000e1931d8c9c651c3",
+  "setup": [],
+  "verify": {
+    "test": "npm test",
+    "lint": "npm run lint"
+  },
+  "golden": "claude-code-run-1.2",
+  "checker": "check.mjs",
+  "underTest": [
+    "src/slug.js"
+  ],
+  "maxCost": 8,
+  "maxMinutes": 20
+}

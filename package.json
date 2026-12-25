@@ -1,0 +1,14 @@
+{
+  "name": "harness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Runs the alon-skills build loop in Docker Sandboxes microVMs, one claude -p process per stage, with cost and time caps and a run ledger.",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/alonbaron/harness.git" },
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "node --test \"test/*.test.ts\"",
+    "run": "node src/run.ts"
+  }
+}

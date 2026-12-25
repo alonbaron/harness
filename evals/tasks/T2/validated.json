@@ -1,0 +1,13 @@
+{
+  "task": "T2",
+  "at": "2026-12-13T12:58:51.301Z",
+  "checker": "c28d8eb2d27e04c586946c15b0e27a77aa78451d8e648fc7e8ffd97c34c25b1c",
+  "baseCommit": "283c36cbfd35e0d93f4da6c563429ca809adb031",
+  "golden": "claude-code-run-1.3",
+  "goldenCommit": "665e2d885fe21792c729240b07d75559272100f0",
+  "legs": {
+    "base": 1,
+    "golden": 0,
+    "reverted": 1
+  }
+}
