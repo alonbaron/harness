@@ -1,6 +1,6 @@
 # harness — Architecture and Roadmap
 
-This file has three parts. **Part A** (sections 0 to 7) is Phase 5, the roster: approved, and unchanged by Part B. **Part B** (sections 8 to 16) is Phase 6, the build-loop eval: approved by Alon on 2026-12-10. **Part C** (sections 17 to 19) is task profiles in the harness runtime: proposed on 2026-12-14, not confirmed.
+This file has three parts. **Part A** (sections 0 to 7) is Phase 5, the roster: approved, and unchanged by Part B. **Part B** (sections 8 to 16) is Phase 6, the build-loop eval: approved by Alon on 2026-12-10. **Part C** (sections 17 to 20) is task profiles in the harness runtime: written and merged on 2026-12-14, confirmed by Alon on 2026-12-26.
 
 # Part A. Phase 5: the roster
 
@@ -601,7 +601,7 @@ A score row keeps the run id, so a ledger still on disk can be opened from it. I
 | Step | Where | What happens | Stops the cell if |
 |---|---|---|---|
 | 1 | host | Both repos are clean; the fingerprint is computed; the task's `validated.json` matches; the base branch is at `baseCommit`; the cost so far plus this cell's cap fits `--max-total-cost`. | any of them fails. Nothing has run. |
-| 2 | host | `src/run.ts --repo <repo> --branch <baseBranch> --task <row> --plugin ../claude-skills --config <the arm's config> --setup … --verify … --result-tag --max-cost … --max-minutes …`; with Part C, also `--parallel-lenses --profile engine --no-gate` (`EVAL_RUN_FLAGS`, section 17; proposed) | |
+| 2 | host | `src/run.ts --repo <repo> --branch <baseBranch> --task <row> --plugin ../claude-skills --config <the arm's config> --setup … --verify … --result-tag --max-cost … --max-minutes …`; with Part C, also `--parallel-lenses --profile engine --no-gate` (`EVAL_RUN_FLAGS`, section 17) | |
 | 3 | run sandbox | The run as today ([README.md](README.md), "What one run does"), with a narrow clone, a gate row after build, after each fix and at the end, and a push to the tag. | as today |
 | 4 | host | The run is classified. A lost run gets a score row that says so, and the cell goes to the end of the tranche. | |
 | 5 | score sandbox | `sbx create` as `score-<run id>`; the toolchain; a clone of the tag; `sbx cp` of the checker; K1 to K9, each a command whose exit code the host reads; `sbx rm`. | the sandbox cannot be made: no row is written, and `eval score` can be run later, since the tag stays |
@@ -747,15 +747,15 @@ Phase 6 is done when A and B pass on merged `main`, C and D are in `docs/handoff
 
 # Part C. Task profiles in the harness runtime
 
-Version: 0.1 · Status: **proposed, not confirmed by Alon** · Owner: Alon Baron · Written: 2026-12-14
+Version: 0.1 · Status: **merged to `main` on 2026-12-14; confirmed by Alon, 2026-12-26** · Owner: Alon Baron · Written: 2026-12-14
 
 Contract: [SOURCE_OF_TRUTH.md Part C](SOURCE_OF_TRUTH.md#part-c-task-profiles-in-the-harness-runtime) · Tasks: [TODO_WORKFLOW.md Part C](TODO_WORKFLOW.md#part-c-task-profiles) · The loop side: claude-skills `docs/task-profiles.md` and `workflows/build-loop.js`, branch `feature/task-profiles`
 
-Every line below is `(proposed)` until Alon confirms it. References to claude-skills were read at that branch on 2026-12-14.
+References to claude-skills were read at that branch on 2026-12-14, before it was merged (claude-skills PR #45).
 
-## 17. What changes in `src/run.ts` and `src/loop.ts` (proposed)
+## 17. What changes in `src/run.ts` and `src/loop.ts`
 
-| Piece | Change (proposed) |
+| Piece | Change |
 |---|---|
 | `--profile <auto\|engine\|mechanical\|docs\|fix>` | Validated; set as the loop's `profile` over whatever `--config` says. Absent: nothing is set, so `--config`'s `profile` or the loop's default `auto` applies. |
 | Loop args | `pluginRoot: "/home/agent/plugin"` and `pushEachStage: false` are set last, over `--config`: the harness does the pushing. `models` gets a flat `build: "opus"` under `--config`'s own `models`, so the engine profile builds on opus (Alon, 2026-12-15); the loop applies a flat key to engine only, so docs and fix build on sonnet and mechanical on opus, as the loop sets them. |
@@ -767,9 +767,9 @@ Every line below is `(proposed)` until Alon confirms it. References to claude-sk
 | Gate after `fix:batch:r1` | `gate:batch-fix1`, with no task id. `review:*` and `close:*` stages get no gate. A light build that returned `escalate: true` gets no build gate. |
 | `EVAL_RUN_FLAGS` in `src/score.ts` | `["--result-tag", "--parallel-lenses", "--profile", "engine", "--no-gate"]`: the flags every eval cell's `src/run.ts` command carries (step 2 of section 11.3 gains the last four; `--no-gate` keeps the usage gate and its probes out of a cell). `eval run` (task 6.5) builds its command from it. |
 
-## 18. Failure paths (proposed)
+## 18. Failure paths
 
-| Case | What happens (proposed) |
+| Case | What happens |
 |---|---|
 | A mid-run push fails | One log line `push after <label> failed (exit <n>): ...`; the run goes on. The final push is tried as before. |
 | `--verify-gate`, and the `end` gate is not ok | No mid-run push was made, so nothing is on the remote and there is no resume line (SoT 7.5, PS4). |
@@ -778,7 +778,7 @@ Every line below is `(proposed)` until Alon confirms it. References to claude-sk
 | No branch was pushed | No resume line: there is nothing on the remote to resume from. |
 | `--branch <feature branch>` | The clone starts from it; the planner finds the `[IN PROGRESS]` row and its `.build-loop/<id>.json` and skips the stages recorded complete (claude-skills `build-loop.js`, plan prompt and `runLight`). |
 
-## 19. Steps (proposed)
+## 19. Steps
 
 | # | What | Proof |
 |---|---|---|
@@ -787,9 +787,9 @@ Every line below is `(proposed)` until Alon confirms it. References to claude-sk
 | C.3 | `src/watch.ts`: the watchdog that reruns the resume command after a usage limit, once the gate allows (section 20) | `test/watch.test.ts` |
 | C.4 | `README.md` flags and resume; `docs/task-profiles.md` for the gate and the watchdog | read by Alon |
 
-## 20. The usage gate and the watchdog (proposed)
+## 20. The usage gate and the watchdog
 
-| Piece | What it does (proposed) |
+| Piece | What it does |
 |---|---|
 | `probe()` | Token from `~/.claude/.credentials.json` (`claudeAiOauth.accessToken`); `GET https://api.anthropic.com/api/oauth/usage` with `Authorization: Bearer <token>` and `anthropic-beta: oauth-2025-04-20`. Reads `five_hour` and `seven_day`: `utilization_precise`, else `utilization`, and `resets_at`. A 401: one `claude -p --model haiku --strict-mcp-config ok`, then one retry. Anything else: `{ source: "unavailable", reason }`. `HARNESS_USAGE_STUB` (a JSON reading) replaces the network, for tests. |
 | `<runs>/sessions.tsv` | Header once, then one row per run: start, end, run id, repo, task(s), profile, build model/effort, window % before, after, delta, cost USD, duration min, outcome (`done`, `limit`, `cap`, `failed`, `interrupted`), resumed-from (the run id in `HARNESS_RESUMED_FROM`, which the watchdog sets). Tabs and line breaks in a value become spaces. |

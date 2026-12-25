@@ -1,6 +1,6 @@
 # harness — Source of Truth
 
-This file has three parts. **Part A** (sections 0 to 5) is Phase 5, the roster: approved, and unchanged by Part B except for one row in section 0. **Part B** (sections 6 to 10) is Phase 6, the build-loop eval: approved by Alon on 2026-12-10, with the recommended answer to each question in section 10. **Part C** (sections 11 to 13) is task profiles in the harness runtime: written on 2026-12-14 and merged: harness PR #16 (`b53f3fe`) and claude-skills PR #45 (`51d22fb`), both merged to `main` on 2026-12-14.
+This file has three parts. **Part A** (sections 0 to 5) is Phase 5, the roster: approved, and unchanged by Part B except for one row in section 0. **Part B** (sections 6 to 10) is Phase 6, the build-loop eval: approved by Alon on 2026-12-10, with the recommended answer to each question in section 10. **Part C** (sections 11 to 13) is task profiles in the harness runtime: written on 2026-12-14 and merged: harness PR #16 (`b53f3fe`) and claude-skills PR #45 (`51d22fb`), both merged to `main` on 2026-12-14. Alon confirmed it on 2026-12-26.
 
 # Part A. Phase 5: the roster
 
@@ -390,30 +390,30 @@ All fourteen were confirmed at their recommended answers on 2026-12-10, and Alon
 
 # Part C. Task profiles in the harness runtime
 
-Version: 0.1 · Status: **merged: harness PR #16 (`b53f3fe`) and claude-skills PR #45 (`51d22fb`), both merged to `main` on 2026-12-14** · Owner: Alon Baron · Written: 2026-12-14
+Version: 0.1 · Status: **merged: harness PR #16 (`b53f3fe`) and claude-skills PR #45 (`51d22fb`), both merged to `main` on 2026-12-14; confirmed by Alon, 2026-12-26** · Owner: Alon Baron · Written: 2026-12-14
 
-Every line of Part C is `(proposed)` until Alon confirms it; on his yes the marks go in the same change. The loop side (profiles, the classifier, the `.build-loop/` state, the `Build-Loop-Stage` trailers, the batch review) is on claude-skills `main` (PR #45): `workflows/build-loop.js` and `docs/task-profiles.md`.
+Alon confirmed Part C on 2026-12-26, and its proposed marks came off in the same change. The loop side (profiles, the classifier, the `.build-loop/` state, the `Build-Loop-Stage` trailers, the batch review) is on claude-skills `main` (PR #45): `workflows/build-loop.js` and `docs/task-profiles.md`.
 
 Alon's decisions of 2026-12-15: engine builds run on opus (docs and fix builds stay on sonnet); the tracker (claude-skills `mods/workflow-watch`) and the harness roster are removed. Part C is what the harness does around it. The "no change in claude-skills" rules of Parts A and B (N1, EN1) do not cover this work: Alon asked for the claude-skills side.
 
-## 11. Scope (proposed)
+## 11. Scope
 
-| # | In scope (proposed) |
+| # | In scope |
 |---|---|
-| PS1 | `src/run.ts --profile <auto\|engine\|mechanical\|docs\|fix>`, handed to the loop as `profile`. With no flag the loop's own default applies (`auto`), or a `profile` from `--config`. The flag beats `--config`. `--config` may carry `rowProfiles`, `models`, `efforts` (proposed). |
-| PS2 | The loop is given `pluginRoot` = the plugin's path inside the sandbox (`/home/agent/plugin`) and `pushEachStage: false`; the plugin's `scripts/` folder is copied into the sandbox beside `.claude-plugin/` and `hooks/`, so a light build can run `scripts/affected-tests.mjs` (proposed). |
-| PS3 | Serial by default: the `parallel` the loop is given runs its stages one after another, so one `claude` process runs at a time. `--parallel-lenses` restores side-by-side lenses. A serial stage's share of the remaining `--max-cost` is 1 (proposed). |
-| PS4 | Push after each stage: after a stage whose ledger row reads `ok`, a run without `--result-tag` or `--verify-gate` pushes the branch the loop has checked out, by the same spelled-out, never-forced push the run ends with, never `main`, `master` or the remote's default branch. A failed push here is logged and the run goes on. With `--verify-gate` there is none, so a run whose `end` gate is not ok still pushes nothing (SoT 7.5) (proposed). |
-| PS5 | Resume: a run that a usage limit, a cap, a failure or an interruption ended, and that pushed a branch, names that branch and the command that resumes it (the same arguments plus `--branch <b> --task <id>`, quoted for bash, or for PowerShell on Windows) in its last log line. `--branch <feature branch>` clones that branch, and the loop resumes from its `.build-loop/<id>.json` (proposed). |
-| PS6 | The `--verify` gate after `fix:batch:r1`, the batch fix: it is not a row's gate, so it carries no task id (label `gate:batch-fix1`, moment `batch-fix1`) (proposed). |
-| PS7 | The eval's runs keep Part B's baseline: every cell runs with `--parallel-lenses --profile engine --no-gate` (proposed). |
-| PS8 | `src/usage.ts`: `probe` reads the 5-hour and 7-day utilization from `GET https://api.anthropic.com/api/oauth/usage` with the OAuth token in `~/.claude/.credentials.json` (on a 401, one `claude -p --model haiku --strict-mcp-config ok` to refresh it, then one retry); `gate` (`canStart`) applies PD2 and PD7; `log` and `stats` read `<runs>/sessions.tsv`. The token is never printed, logged or written (proposed). |
-| PS9 | `src/run.ts` gates before it opens a ledger: a `wait` ends it with exit 3 and nothing written; `unknown` (no usage reading) is a log line and the run starts (PD4). `--no-gate` skips the gate and every probe. After the run, one row goes to `<runs>/sessions.tsv` with the window before and after when a probe worked (proposed). |
-| PS10 | `src/watch.ts`: gate (for the run's rows and the profile `src/run.ts` will count: `--profile`, else `--config`'s), start `src/run.ts`, and after a usage limit, a cap, an interruption or a gate refusal, wait (until `resets_at` + 2 min after a limit, unless the gate then says `ok`: a 429 with room left in the window is a throttle, not a spent window) and start it again with `--branch <b> --task <id>` read from the last line that run printed. When a run so resumed exits 0 and the first run was given `--tasks n`, it starts the first arguments again with `--tasks` lowered by the rows already closed (the sum of the `rows closed: <k>` lines the runs printed); that start counts as a restart. It stops at exit 0, exit 2, a failed run, or `--max-restarts` (default 3). One watchdog at a time, by a lockfile in `<runs>/`. It never pushes or merges (proposed). |
+| PS1 | `src/run.ts --profile <auto\|engine\|mechanical\|docs\|fix>`, handed to the loop as `profile`. With no flag the loop's own default applies (`auto`), or a `profile` from `--config`. The flag beats `--config`. `--config` may carry `rowProfiles`, `models`, `efforts`. |
+| PS2 | The loop is given `pluginRoot` = the plugin's path inside the sandbox (`/home/agent/plugin`) and `pushEachStage: false`; the plugin's `scripts/` folder is copied into the sandbox beside `.claude-plugin/` and `hooks/`, so a light build can run `scripts/affected-tests.mjs`. |
+| PS3 | Serial by default: the `parallel` the loop is given runs its stages one after another, so one `claude` process runs at a time. `--parallel-lenses` restores side-by-side lenses. A serial stage's share of the remaining `--max-cost` is 1. |
+| PS4 | Push after each stage: after a stage whose ledger row reads `ok`, a run without `--result-tag` or `--verify-gate` pushes the branch the loop has checked out, by the same spelled-out, never-forced push the run ends with, never `main`, `master` or the remote's default branch. A failed push here is logged and the run goes on. With `--verify-gate` there is none, so a run whose `end` gate is not ok still pushes nothing (SoT 7.5). |
+| PS5 | Resume: a run that a usage limit, a cap, a failure or an interruption ended, and that pushed a branch, names that branch and the command that resumes it (the same arguments plus `--branch <b> --task <id>`, quoted for bash, or for PowerShell on Windows) in its last log line. `--branch <feature branch>` clones that branch, and the loop resumes from its `.build-loop/<id>.json`. |
+| PS6 | The `--verify` gate after `fix:batch:r1`, the batch fix: it is not a row's gate, so it carries no task id (label `gate:batch-fix1`, moment `batch-fix1`). |
+| PS7 | The eval's runs keep Part B's baseline: every cell runs with `--parallel-lenses --profile engine --no-gate`. |
+| PS8 | `src/usage.ts`: `probe` reads the 5-hour and 7-day utilization from `GET https://api.anthropic.com/api/oauth/usage` with the OAuth token in `~/.claude/.credentials.json` (on a 401, one `claude -p --model haiku --strict-mcp-config ok` to refresh it, then one retry); `gate` (`canStart`) applies PD2 and PD7; `log` and `stats` read `<runs>/sessions.tsv`. The token is never printed, logged or written. |
+| PS9 | `src/run.ts` gates before it opens a ledger: a `wait` ends it with exit 3 and nothing written; `unknown` (no usage reading) is a log line and the run starts (PD4). `--no-gate` skips the gate and every probe. After the run, one row goes to `<runs>/sessions.tsv` with the window before and after when a probe worked. |
+| PS10 | `src/watch.ts`: gate (for the run's rows and the profile `src/run.ts` will count: `--profile`, else `--config`'s), start `src/run.ts`, and after a usage limit, a cap, an interruption or a gate refusal, wait (until `resets_at` + 2 min after a limit, unless the gate then says `ok`: a 429 with room left in the window is a throttle, not a spent window) and start it again with `--branch <b> --task <id>` read from the last line that run printed. When a run so resumed exits 0 and the first run was given `--tasks n`, it starts the first arguments again with `--tasks` lowered by the rows already closed (the sum of the `rows closed: <k>` lines the runs printed); that start counts as a restart. It stops at exit 0, exit 2, a failed run, or `--max-restarts` (default 3). One watchdog at a time, by a lockfile in `<runs>/`. It never pushes or merges. |
 
-## 12. Invariants (proposed)
+## 12. Invariants
 
-| # | Invariant (proposed) | Enforced by |
+| # | Invariant | Enforced by |
 |---|---|---|
 | PI1 | A mid-run push never forces and never targets a protected branch; it uses the url and a refspec spelled out on both sides, as the final push does. | one function for both pushes; a test reads the refspec of every push |
 | PI2 | With `--result-tag` or `--verify-gate` nothing is pushed before the loop ends. | a test counts the pushes of a `--result-tag` run and of a `--verify-gate` run |
@@ -422,9 +422,9 @@ Alon's decisions of 2026-12-15: engine builds run on opus (docs and fix builds s
 | PI5 | The OAuth token never appears in any output, log line or file the harness writes. | `src/usage.ts` never puts it in a message; a test reads every output of a probe |
 | PI6 | The watchdog reads only what `src/run.ts` printed (exit code, the limit line, the `rows closed:` line, the resume line), never a ledger field. | `src/watch.ts`; a test |
 
-## 13. Decisions (proposed)
+## 13. Decisions
 
-| # | Decision (proposed) | Why |
+| # | Decision | Why |
 |---|---|---|
 | PD1 | No `--resume` flag yet. | The branch that holds the work is in the log, not the ledger, and SoT D8 says not to parse a log line into a field. The printed command does the same job. |
 | PD2 | The usage-window prior per profile is mechanical 5%, fix 5%, docs 2%, batch review 29%, engine 25%, replaced by the median of logged real costs once one run of that profile is logged; a session starts only if current% + estimate <= 100. | Measured on another project, 2026-12-14 (claude-skills `docs/task-profiles.md`). The batch review's 29% replaced 8% on 2026-12-15: one measurement, the batch review of six PRs in that project (the fixer after it took 12%). Built in PS8. |
@@ -432,4 +432,4 @@ Alon's decisions of 2026-12-15: engine builds run on opus (docs and fix builds s
 | PD4 | No usage reading (no credentials, an error, an unknown shape): the gate says `unknown` with the log-based estimate. `src/run.ts` starts anyway, with a log line; the watchdog, after a limit with no `resets_at`, polls every 10 minutes and restarts once the gate says ok, or 5 h 2 min after the limit. | Blocking every run on an endpoint the harness does not own would stop all work when it changes; after a limit the 5-hour window has turned over by then. |
 | PD5 | `utilization` is read as a percent (0 to 100), as the owner's earlier usage gate in another project reads it. Checked on 2026-12-14: `node src/usage.ts probe` read 65.8% where an independent reading on the same account in the same minute showed 66%. Not checked against a document. | The endpoint is not documented. |
 | PD6 | The logged median counts only rows that ended `done` with both readings, per task (the delta over the row's task count). Profile `auto` uses the engine prior until it has its own. | A cut run's delta is not a task's cost; `auto` may pick engine. |
-| PD7 | The gate also says `wait` when the 7-day (weekly) window is at or above a threshold, 98% by default, set by `HARNESS_WEEKLY_MAX` (a number from 0 to 100). That `wait` names the weekly window and carries its `resets_at`. No 7-day reading: the weekly check is skipped and the 5-hour rule alone decides (proposed). | A spent weekly limit outlasts any 5-hour reset: a watchdog that waited only on the 5-hour window would burn its restarts against it. |
+| PD7 | The gate also says `wait` when the 7-day (weekly) window is at or above a threshold, 98% by default, set by `HARNESS_WEEKLY_MAX` (a number from 0 to 100). That `wait` names the weekly window and carries its `resets_at`. No 7-day reading: the weekly check is skipped and the 5-hour rule alone decides. | A spent weekly limit outlasts any 5-hour reset: a watchdog that waited only on the 5-hour window would burn its restarts against it. |

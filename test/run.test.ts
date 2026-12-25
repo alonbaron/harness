@@ -923,7 +923,7 @@ test("R9: the Phase 4 exit check leaves gate rows out, and passes its stage chec
   assert.ok(!first.includes("  FAIL"), first);
 });
 
-// ---------- Part C: task profiles (SOURCE_OF_TRUTH.md PS1 to PS7, proposed) ----------
+// ---------- Part C: task profiles (SOURCE_OF_TRUTH.md PS1 to PS7) ----------
 type Span = { label: string; from: number; to: number };
 /** Each stage process's start and end, from a run whose scenario has timeline: true. */
 function spans(r: ReturnType<typeof harness>): Span[] {
