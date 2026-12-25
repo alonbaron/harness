@@ -282,7 +282,7 @@ This runs `node --test "test/*.test.ts"`. The tests need an alon-skills checkout
 
 Version 0.1.0; see [CHANGELOG.md](CHANGELOG.md). The runtime, the usage gate and the watchdog are built. Of the eval, `validate` and `score` are built. `eval run` and `eval report`, which would drive and compare many runs, are not, and no eval run has been made yet.
 
-These documents are the project's working design history, kept as written:
+These documents are the project's working design history. Harness PR numbers and commit hashes refer to the private pre-release history, which is not public.
 
 - [docs/phase-1-audit.md](docs/phase-1-audit.md): the audit it started from, the phase plan, and what was verified about `sbx` and `claude -p`
 - [SOURCE_OF_TRUTH.md](SOURCE_OF_TRUTH.md) and [ARCHITECTURE_ROADMAP.md](ARCHITECTURE_ROADMAP.md): invariants, decisions and architecture
